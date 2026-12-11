@@ -20,6 +20,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final password = TextEditingController();
   final name = TextEditingController();
   bool busy = false;
+  bool creating = false;
   String? error;
 
   Future<void> _login({bool admin = false}) async {
@@ -69,16 +70,22 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             const Text('AI English Coach', style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
-            const Text('Sign in with your English Coach account.', style: TextStyle(color: Colors.white60)),
+            Text(creating ? 'Create an English Coach account. We email a 6-digit code.' : 'Sign in with your English Coach account.', style: const TextStyle(color: Colors.white60)),
             const SizedBox(height: 24),
-            TextField(controller: name, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Name for a new account')),
-            TextField(controller: email, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Email')),
+            if (creating) TextField(controller: name, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Name')),
+            TextField(controller: email, keyboardType: TextInputType.emailAddress, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Email')),
             TextField(controller: password, obscureText: true, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Password')),
             if (error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(error!, style: const TextStyle(color: Colors.redAccent))),
             const SizedBox(height: 16),
-            FilledButton(onPressed: busy ? null : () => _login(), child: Text(busy ? 'Please wait' : 'Sign in')),
-            TextButton(onPressed: busy ? null : () => _login(admin: true), child: const Text('Admin sign in')),
-            TextButton(onPressed: busy ? null : _register, child: const Text('Create account and send code')),
+            if (!creating) ...[
+              FilledButton(onPressed: busy ? null : () => _login(), child: Text(busy ? 'Please wait' : 'Sign in')),
+              TextButton(onPressed: busy ? null : () => _login(admin: true), child: const Text('Admin sign in')),
+              TextButton(onPressed: busy ? null : () => setState(() { creating = true; error = null; }), child: const Text('Create account')),
+            ],
+            if (creating) ...[
+              FilledButton(onPressed: busy ? null : _register, child: Text(busy ? 'Please wait' : 'Email me a code')),
+              TextButton(onPressed: busy ? null : () => setState(() { creating = false; error = null; }), child: const Text('Back to sign in')),
+            ],
             TextButton(
               onPressed: busy || email.text.trim().isEmpty
                   ? null
