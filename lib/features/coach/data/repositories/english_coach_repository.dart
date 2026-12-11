@@ -18,12 +18,41 @@ class EnglishCoachRepository {
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList();
   }
 
-  Future<CoachSessionModel> startLesson(int lessonId) async {
-    final response = await api.dio.post('${AppConfig.coachBase}/sessions', data: {
-      'lessonId': lessonId,
-      'voiceId': 'af_bella',
-    });
+  Future<CoachSessionModel> startLesson(int lessonId, String personality) {
+    return _start({'lessonId': lessonId, 'personality': personality, 'voiceId': 'af_bella'});
+  }
+
+  Future<CoachSessionModel> startChallenge(int challengeId, String personality) {
+    return _start({'challengeId': challengeId, 'personality': personality, 'voiceId': 'af_bella'});
+  }
+
+  Future<CoachSessionModel> startInterview(String category) {
+    return _start({'interviewCategory': category, 'personality': 'INTERVIEWER', 'voiceId': 'af_bella'});
+  }
+
+  Future<CoachSessionModel> _start(Map<String, dynamic> body) async {
+    final response = await api.dio.post('${AppConfig.coachBase}/sessions', data: body);
     return CoachSessionModel.fromJson(Map<String, dynamic>.from(response.data as Map));
+  }
+
+  Future<Map<String, dynamic>> today() async {
+    final response = await api.dio.get('${AppConfig.coachBase}/challenges/today');
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
+  Future<List<Map<String, dynamic>>> vocabulary() async {
+    final response = await api.dio.get('${AppConfig.coachBase}/vocabulary');
+    final rows = response.data as List<dynamic>;
+    return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList();
+  }
+
+  Future<void> reviewWord(int id) async {
+    await api.dio.post('${AppConfig.coachBase}/vocabulary/$id/review');
+  }
+
+  Future<Map<String, dynamic>> progress() async {
+    final response = await api.dio.get('${AppConfig.coachBase}/progress');
+    return Map<String, dynamic>.from(response.data as Map);
   }
 
   Future<Map<String, dynamic>> adminStats() async {
@@ -37,9 +66,10 @@ class EnglishCoachRepository {
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList();
   }
 
-  Future<CoachTurnModel> turn(int sessionId, File audio) async {
+  Future<CoachTurnModel> turn(int sessionId, File audio, int durationSeconds) async {
     final form = FormData.fromMap({
       'audio': await MultipartFile.fromFile(audio.path, filename: 'answer.m4a'),
+      'durationSeconds': durationSeconds,
     });
     final response = await api.dio.post('${AppConfig.coachBase}/sessions/$sessionId/turn', data: form);
     return CoachTurnModel.fromJson(Map<String, dynamic>.from(response.data as Map));

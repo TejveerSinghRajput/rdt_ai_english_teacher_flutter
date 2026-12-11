@@ -12,7 +12,7 @@ class AuthRepository {
     final response = await api.dio.post('${AppConfig.authBase}/login', data: {
       'loginId': email,
       'password': password,
-      'userType': 'INTERVIEW',
+      'userType': 'ENGLISH_COACH',
     });
     final token = response.data['data']?['token'] as String?;
     final role = response.data['data']?['user']?['userRole'] as String? ?? 'USER';
@@ -45,6 +45,7 @@ class AuthRepository {
       'email': email,
       'otp': otp,
       'newPassword': newPassword,
+      'product': 'ENGLISH_COACH',
     });
   }
 
@@ -52,6 +53,7 @@ class AuthRepository {
     await api.dio.post('${AppConfig.authBase}/register/verify-otp', data: {
       'email': email,
       'otp': otp,
+      'product': 'ENGLISH_COACH',
     });
   }
 

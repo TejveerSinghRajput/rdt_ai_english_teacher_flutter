@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/coach_provider.dart';
+import 'learn_screens.dart';
 import 'session_history_screen.dart';
 import 'speaking_arena_screen.dart';
 
@@ -41,6 +42,30 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           const Text('Answer the coach, then ask your own questions. Talk with a friend stays open.', style: TextStyle(color: Colors.white70)),
+          const SizedBox(height: 12),
+          DropdownButton<String>(
+            value: coach.personality,
+            dropdownColor: const Color(0xFF0F172A),
+            items: const [
+              DropdownMenuItem(value: 'FRIENDLY_TUTOR', child: Text('Friendly tutor')),
+              DropdownMenuItem(value: 'PROFESSIONAL_COACH', child: Text('Professional coach')),
+              DropdownMenuItem(value: 'DAILY_PARTNER', child: Text('Daily partner')),
+              DropdownMenuItem(value: 'INTERVIEWER', child: Text('Interviewer')),
+              DropdownMenuItem(value: 'BUSINESS_TRAINER', child: Text('Business trainer')),
+            ],
+            onChanged: (value) {
+              if (value != null) setState(() => coach.personality = value);
+            },
+          ),
+          Wrap(
+            spacing: 8,
+            children: [
+              ActionChip(label: const Text('Challenge'), onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ChallengeScreen()))),
+              ActionChip(label: const Text('Interview'), onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const InterviewScreen()))),
+              ActionChip(label: const Text('Words'), onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VocabularyScreen()))),
+              ActionChip(label: const Text('Progress'), onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProgressScreen()))),
+            ],
+          ),
           if (coach.error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(coach.error!, style: const TextStyle(color: Colors.redAccent))),
           const SizedBox(height: 16),
           ...coach.chapters.map((chapter) {

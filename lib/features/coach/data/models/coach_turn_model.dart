@@ -10,6 +10,14 @@ class CoachTurnModel {
     required this.fluencyScore,
     required this.aiReplyText,
     this.audioBase64,
+    this.mistakeCategory,
+    this.vocabularyWord,
+    this.vocabularyDefinition,
+    this.grammarScore,
+    this.vocabularyScore,
+    this.clarityScore,
+    this.comprehensibilityScore,
+    this.overallScore,
   });
 
   final int turnId;
@@ -22,6 +30,14 @@ class CoachTurnModel {
   final int fluencyScore;
   final String aiReplyText;
   final String? audioBase64;
+  final String? mistakeCategory;
+  final String? vocabularyWord;
+  final String? vocabularyDefinition;
+  final int? grammarScore;
+  final int? vocabularyScore;
+  final int? clarityScore;
+  final int? comprehensibilityScore;
+  final int? overallScore;
 
   factory CoachTurnModel.fromJson(Map<String, dynamic> json) {
     return CoachTurnModel(
@@ -35,6 +51,14 @@ class CoachTurnModel {
       fluencyScore: json['fluencyScore'] as int? ?? 0,
       aiReplyText: json['aiReplyText'] as String? ?? '',
       audioBase64: json['audioBase64'] as String?,
+      mistakeCategory: json['mistakeCategory'] as String?,
+      vocabularyWord: json['vocabularyWord'] as String?,
+      vocabularyDefinition: json['vocabularyDefinition'] as String?,
+      grammarScore: json['grammarScore'] as int?,
+      vocabularyScore: json['vocabularyScore'] as int?,
+      clarityScore: json['clarityScore'] as int?,
+      comprehensibilityScore: json['comprehensibilityScore'] as int?,
+      overallScore: json['overallScore'] as int?,
     );
   }
 }

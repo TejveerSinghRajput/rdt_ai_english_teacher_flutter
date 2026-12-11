@@ -21,7 +21,9 @@ class CoachProvider extends ChangeNotifier {
   final AudioRecorder recorder = AudioRecorder();
   final AudioPlayer player = AudioPlayer();
 
+  String personality = 'FRIENDLY_TUTOR';
   List<Map<String, dynamic>> chapters = [];
+  DateTime? _recordStarted;
   CoachSessionModel? session;
   List<CoachTurnModel> turns = [];
   List<CoachSessionModel> history = [];
@@ -52,7 +54,7 @@ class CoachProvider extends ChangeNotifier {
     turns = [];
     notifyListeners();
     try {
-      session = await repository.startLesson(lessonId);
+      session = await repository.startLesson(lessonId, personality);
       final audio = session?.openingAudioBase64;
       if (audio != null) await playBase64(audio);
     } catch (err) {
@@ -63,14 +65,58 @@ class CoachProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> startChallenge(int challengeId) async {
+    busy = true;
+    error = null;
+    summary = null;
+    turns = [];
+    notifyListeners();
+    try {
+      session = await repository.startChallenge(challengeId, personality);
+      final audio = session?.openingAudioBase64;
+      if (audio != null) await playBase64(audio);
+    } catch (err) {
+      error = _message(err);
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> startInterview(String category) async {
+    busy = true;
+    error = null;
+    summary = null;
+    turns = [];
+    notifyListeners();
+    try {
+      session = await repository.startInterview(category);
+      final audio = session?.openingAudioBase64;
+      if (audio != null) await playBase64(audio);
+    } catch (err) {
+      error = _message(err);
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> continueSession(CoachSessionModel item) async {
+    turns = await repository.turns(item.sessionId);
+    session = item;
+    notifyListeners();
+  }
+
   Future<void> toggleMic() async {
     if (busy) return;
     if (player.playing) await player.stop();
     if (recording) {
       final path = await recorder.stop();
+      final started = _recordStarted;
+      final duration = started == null ? 1 : DateTime.now().difference(started).inSeconds.clamp(1, 600).toInt();
       recording = false;
       notifyListeners();
-      if (path != null && session != null) await _upload(File(path));
+      if (path != null && session != null) await _upload(File(path), duration);
       return;
     }
     final allowed = await Permission.microphone.request();
@@ -85,16 +131,17 @@ class CoachProvider extends ChangeNotifier {
       const RecordConfig(encoder: AudioEncoder.aacLc, sampleRate: 16000, numChannels: 1),
       path: path,
     );
+    _recordStarted = DateTime.now();
     recording = true;
     error = null;
     notifyListeners();
   }
 
-  Future<void> _upload(File audio) async {
+  Future<void> _upload(File audio, int durationSeconds) async {
     busy = true;
     notifyListeners();
     try {
-      final turn = await repository.turn(session!.sessionId, audio);
+      final turn = await repository.turn(session!.sessionId, audio, durationSeconds);
       turns = [...turns, turn];
       if (turn.audioBase64 != null) await playBase64(turn.audioBase64!);
     } catch (err) {

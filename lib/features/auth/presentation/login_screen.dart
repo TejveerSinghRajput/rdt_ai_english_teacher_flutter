@@ -69,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             const Text('AI English Coach', style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
-            const Text('Use the same RDT account as the website.', style: TextStyle(color: Colors.white60)),
+            const Text('Sign in with your English Coach account.', style: TextStyle(color: Colors.white60)),
             const SizedBox(height: 24),
             TextField(controller: name, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Name for a new account')),
             TextField(controller: email, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Email')),
