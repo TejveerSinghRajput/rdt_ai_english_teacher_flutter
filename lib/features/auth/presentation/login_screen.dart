@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
+import '../../coach/presentation/screens/admin_screen.dart';
 import '../data/auth_repository.dart';
 import 'forgot_password_screen.dart';
 import 'otp_verify_screen.dart';
@@ -21,11 +22,21 @@ class _LoginScreenState extends State<LoginScreen> {
   bool busy = false;
   String? error;
 
-  Future<void> _login() async {
+  Future<void> _login({bool admin = false}) async {
     setState(() { busy = true; error = null; });
     try {
-      await widget.auth.login(email.text.trim(), password.text);
-      if (mounted) Navigator.of(context).pushReplacementNamed('/home');
+      final role = await widget.auth.login(email.text.trim(), password.text);
+      if (!mounted) return;
+      if (admin && role != 'ADMIN') {
+        await widget.auth.logout();
+        setState(() => error = 'This sign-in is only for the English coach admin.');
+        return;
+      }
+      if (admin) {
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const AdminScreen()));
+      } else {
+        Navigator.of(context).pushReplacementNamed('/home');
+      }
     } on DioException catch (err) {
       setState(() => error = err.response?.data is Map ? err.response?.data['message']?.toString() : 'Could not sign in');
     } finally {
@@ -65,7 +76,8 @@ class _LoginScreenState extends State<LoginScreen> {
             TextField(controller: password, obscureText: true, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Password')),
             if (error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(error!, style: const TextStyle(color: Colors.redAccent))),
             const SizedBox(height: 16),
-            FilledButton(onPressed: busy ? null : _login, child: Text(busy ? 'Please wait' : 'Sign in')),
+            FilledButton(onPressed: busy ? null : () => _login(), child: Text(busy ? 'Please wait' : 'Sign in')),
+            TextButton(onPressed: busy ? null : () => _login(admin: true), child: const Text('Admin sign in')),
             TextButton(onPressed: busy ? null : _register, child: const Text('Create account and send code')),
             TextButton(
               onPressed: busy || email.text.trim().isEmpty

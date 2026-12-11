@@ -8,6 +8,10 @@ class CoachSessionModel {
     this.openingText,
     this.openingAudioBase64,
     this.overallFluencyScore,
+    this.lessonId,
+    this.lessonTitle,
+    this.chapterTitle,
+    this.lessonMode,
   });
 
   final int sessionId;
@@ -18,6 +22,10 @@ class CoachSessionModel {
   final String? openingText;
   final String? openingAudioBase64;
   final int? overallFluencyScore;
+  final int? lessonId;
+  final String? lessonTitle;
+  final String? chapterTitle;
+  final String? lessonMode;
 
   factory CoachSessionModel.fromJson(Map<String, dynamic> json) {
     return CoachSessionModel(
@@ -29,6 +37,10 @@ class CoachSessionModel {
       openingText: json['openingText'] as String?,
       openingAudioBase64: json['openingAudioBase64'] as String?,
       overallFluencyScore: json['overallFluencyScore'] as int?,
+      lessonId: json['lessonId'] as int?,
+      lessonTitle: json['lessonTitle'] as String?,
+      chapterTitle: json['chapterTitle'] as String?,
+      lessonMode: json['lessonMode'] as String?,
     );
   }
 }

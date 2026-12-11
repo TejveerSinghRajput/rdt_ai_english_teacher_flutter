@@ -5,17 +5,6 @@ import '../providers/coach_provider.dart';
 import 'session_history_screen.dart';
 import 'speaking_arena_screen.dart';
 
-const scenarios = {
-  'JOB_INTERVIEW': 'Job Interview',
-  'DAILY_STANDUP': 'Daily Standup',
-  'CLIENT_CALL': 'Client Call',
-  'CASUAL_CHAT': 'Casual Chat',
-  'TRAVEL_DINING': 'Travel & Dining',
-};
-
-const levels = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED'];
-const voices = ['af_bella', 'am_michael', 'bf_emma'];
-
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -28,17 +17,15 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<CoachProvider>().loadHistory();
+      final coach = context.read<CoachProvider>();
+      coach.loadHistory();
+      coach.loadChapters();
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final coach = context.watch<CoachProvider>();
-    final completed = coach.history.where((item) => item.status == 'COMPLETED').toList();
-    final average = completed.isEmpty
-        ? 0
-        : (completed.map((item) => item.overallFluencyScore ?? 0).reduce((a, b) => a + b) / completed.length).round();
     return Scaffold(
       backgroundColor: const Color(0xFF020617),
       appBar: AppBar(
@@ -53,44 +40,50 @@ class _HomeScreenState extends State<HomeScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('Average fluency $average · ${completed.length} completed', style: const TextStyle(color: Colors.white70)),
+          const Text('Answer the coach, then ask your own questions. Talk with a friend stays open.', style: TextStyle(color: Colors.white70)),
+          if (coach.error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(coach.error!, style: const TextStyle(color: Colors.redAccent))),
           const SizedBox(height: 16),
-          ...scenarios.entries.map((entry) => ListTile(
-                title: Text(entry.value, style: const TextStyle(color: Colors.white)),
-                trailing: coach.scenario == entry.key ? const Icon(Icons.check, color: Color(0xFF34D399)) : null,
-                onTap: () => coach.chooseScenario(entry.key),
-              )),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: levels.map((item) => ChoiceChip(
-                  label: Text(item),
-                  selected: coach.level == item,
-                  onSelected: (_) => coach.chooseLevel(item),
-                )).toList(),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            children: voices.map((item) => ChoiceChip(
-                  label: Text(item),
-                  selected: coach.voiceId == item,
-                  onSelected: (_) => coach.chooseVoice(item),
-                )).toList(),
-          ),
-          if (coach.error != null) Text(coach.error!, style: const TextStyle(color: Colors.redAccent)),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: coach.busy
-                ? null
-                : () async {
-                    await coach.start();
-                    if (context.mounted && coach.session != null) {
-                      await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SpeakingArenaScreen()));
-                    }
-                  },
-            child: Text(coach.busy ? 'Starting…' : 'Start speaking'),
-          ),
+          ...coach.chapters.map((chapter) {
+            final lessons = (chapter['lessons'] as List<dynamic>? ?? []);
+            final unlocked = chapter['unlocked'] == true;
+            return Card(
+              color: const Color(0xFF0F172A),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(chapter['title']?.toString() ?? '', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 4),
+                    Text(unlocked ? (chapter['description']?.toString() ?? '') : 'Locked until the previous chapter is finished.', style: const TextStyle(color: Colors.white60)),
+                    const SizedBox(height: 8),
+                    ...lessons.map((raw) {
+                      final lesson = Map<String, dynamic>.from(raw as Map);
+                      final open = lesson['unlocked'] == true;
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(lesson['title']?.toString() ?? '', style: TextStyle(color: open ? Colors.white : Colors.white38)),
+                        subtitle: Text(
+                          open
+                              ? '${lesson['lessonMode']} · ${lesson['completed'] == true ? 'Done ${lesson['bestFluency'] ?? 0}' : 'Open'}'
+                              : 'Locked',
+                          style: const TextStyle(color: Colors.white38),
+                        ),
+                        onTap: !open || coach.busy
+                            ? null
+                            : () async {
+                                await coach.startLesson(lesson['lessonId'] as int);
+                                if (context.mounted && coach.session != null) {
+                                  await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SpeakingArenaScreen()));
+                                }
+                              },
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            );
+          }),
         ],
       ),
     );

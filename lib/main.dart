@@ -7,6 +7,7 @@ import 'features/auth/data/auth_repository.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/coach/data/repositories/english_coach_repository.dart';
 import 'features/coach/presentation/providers/coach_provider.dart';
+import 'features/coach/presentation/screens/admin_screen.dart';
 import 'features/coach/presentation/screens/home_screen.dart';
 
 void main() {
@@ -32,6 +33,7 @@ class EnglishCoachApp extends StatelessWidget {
         routes: {
           '/': (_) => LoginScreen(auth: auth),
           '/home': (_) => const HomeScreen(),
+          '/admin': (_) => const AdminScreen(),
         },
       ),
     );

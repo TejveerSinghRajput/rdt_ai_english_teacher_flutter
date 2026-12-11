@@ -14,7 +14,7 @@ class SpeakingArenaScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFF020617),
       appBar: AppBar(
-        title: Text(coach.session?.scenario ?? 'Review'),
+        title: Text(coach.session?.lessonTitle ?? coach.session?.scenario ?? 'Review'),
         actions: [
           TextButton(
             onPressed: () => coach.toggleSpeed(),

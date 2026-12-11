@@ -12,13 +12,29 @@ class EnglishCoachRepository {
 
   final ApiClient api;
 
-  Future<CoachSessionModel> start(String scenario, String level, String voiceId) async {
+  Future<List<Map<String, dynamic>>> chapters() async {
+    final response = await api.dio.get('${AppConfig.coachBase}/chapters');
+    final rows = response.data as List<dynamic>;
+    return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList();
+  }
+
+  Future<CoachSessionModel> startLesson(int lessonId) async {
     final response = await api.dio.post('${AppConfig.coachBase}/sessions', data: {
-      'scenario': scenario,
-      'proficiencyLevel': level,
-      'voiceId': voiceId,
+      'lessonId': lessonId,
+      'voiceId': 'af_bella',
     });
     return CoachSessionModel.fromJson(Map<String, dynamic>.from(response.data as Map));
+  }
+
+  Future<Map<String, dynamic>> adminStats() async {
+    final response = await api.dio.get('${AppConfig.coachBase}/admin/stats');
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
+  Future<List<Map<String, dynamic>>> adminSessions() async {
+    final response = await api.dio.get('${AppConfig.coachBase}/admin/sessions');
+    final rows = response.data as List<dynamic>;
+    return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList();
   }
 
   Future<CoachTurnModel> turn(int sessionId, File audio) async {

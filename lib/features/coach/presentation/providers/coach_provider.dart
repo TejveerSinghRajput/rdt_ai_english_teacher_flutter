@@ -21,24 +21,7 @@ class CoachProvider extends ChangeNotifier {
   final AudioRecorder recorder = AudioRecorder();
   final AudioPlayer player = AudioPlayer();
 
-  String scenario = 'JOB_INTERVIEW';
-  String level = 'INTERMEDIATE';
-  String voiceId = 'af_bella';
-
-  void chooseScenario(String value) {
-    scenario = value;
-    notifyListeners();
-  }
-
-  void chooseLevel(String value) {
-    level = value;
-    notifyListeners();
-  }
-
-  void chooseVoice(String value) {
-    voiceId = value;
-    notifyListeners();
-  }
+  List<Map<String, dynamic>> chapters = [];
   CoachSessionModel? session;
   List<CoachTurnModel> turns = [];
   List<CoachSessionModel> history = [];
@@ -53,14 +36,23 @@ class CoachProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> start() async {
+  Future<void> loadChapters() async {
+    try {
+      chapters = await repository.chapters();
+    } catch (err) {
+      error = _message(err);
+    }
+    notifyListeners();
+  }
+
+  Future<void> startLesson(int lessonId) async {
     busy = true;
     error = null;
     summary = null;
     turns = [];
     notifyListeners();
     try {
-      session = await repository.start(scenario, level, voiceId);
+      session = await repository.startLesson(lessonId);
       final audio = session?.openingAudioBase64;
       if (audio != null) await playBase64(audio);
     } catch (err) {
