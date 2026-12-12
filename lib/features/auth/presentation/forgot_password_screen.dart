@@ -21,6 +21,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   String? error;
   String? info;
 
+  @override
+  void dispose() {
+    otp.dispose();
+    password.dispose();
+    super.dispose();
+  }
+
   Future<void> _send() async {
     setState(() { busy = true; error = null; });
     try {

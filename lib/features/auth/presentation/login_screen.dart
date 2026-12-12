@@ -23,6 +23,14 @@ class _LoginScreenState extends State<LoginScreen> {
   bool creating = false;
   String? error;
 
+  @override
+  void dispose() {
+    email.dispose();
+    password.dispose();
+    name.dispose();
+    super.dispose();
+  }
+
   Future<void> _login({bool admin = false}) async {
     setState(() { busy = true; error = null; });
     try {
@@ -73,7 +81,13 @@ class _LoginScreenState extends State<LoginScreen> {
             Text(creating ? 'Create an English Coach account. We email a 6-digit code.' : 'Sign in with your English Coach account.', style: const TextStyle(color: Colors.white60)),
             const SizedBox(height: 24),
             if (creating) TextField(controller: name, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Name')),
-            TextField(controller: email, keyboardType: TextInputType.emailAddress, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Email')),
+            TextField(
+              controller: email,
+              keyboardType: TextInputType.emailAddress,
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(labelText: 'Email'),
+              onChanged: (_) => setState(() {}),
+            ),
             TextField(controller: password, obscureText: true, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'Password')),
             if (error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(error!, style: const TextStyle(color: Colors.redAccent))),
             const SizedBox(height: 16),

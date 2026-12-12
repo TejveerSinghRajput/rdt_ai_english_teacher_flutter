@@ -43,7 +43,20 @@ class _AdminScreenState extends State<AdminScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF020617),
-      appBar: AppBar(title: const Text('Coach admin')),
+      appBar: AppBar(
+        title: const Text('Coach admin'),
+        actions: [
+          IconButton(
+            tooltip: 'Sign out',
+            onPressed: () async {
+              final navigator = Navigator.of(context);
+              await context.read<CoachProvider>().api.storage.clear();
+              navigator.pushNamedAndRemoveUntil('/login', (_) => false);
+            },
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

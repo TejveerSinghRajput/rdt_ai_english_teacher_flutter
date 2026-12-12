@@ -1,10 +1,11 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../storage/token_storage.dart';
 import 'payload_crypto.dart';
 
 class ApiClient {
-  ApiClient(this.storage) {
+  ApiClient(this.storage, {this.onUnauthorized}) {
     dio = Dio(BaseOptions(
       connectTimeout: const Duration(seconds: 15),
       receiveTimeout: const Duration(seconds: 60),
@@ -33,12 +34,17 @@ class ApiClient {
             error.response?.data = await PayloadCrypto.decrypt(data);
           } catch (_) {}
         }
+        if (error.response?.statusCode == 401) {
+          await storage.clear();
+          onUnauthorized?.call();
+        }
         handler.next(error);
       },
     ));
   }
 
   final TokenStorage storage;
+  final VoidCallback? onUnauthorized;
   late final Dio dio;
 
   String message(DioException error) {

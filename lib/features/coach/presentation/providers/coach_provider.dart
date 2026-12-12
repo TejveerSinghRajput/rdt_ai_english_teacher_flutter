@@ -32,6 +32,7 @@ class CoachProvider extends ChangeNotifier {
   double speed = 1;
   String? error;
   String? summary;
+  File? _lastTtsFile;
 
   Future<void> loadHistory() async {
     history = await repository.list();
@@ -147,6 +148,9 @@ class CoachProvider extends ChangeNotifier {
     } catch (err) {
       error = _message(err);
     } finally {
+      if (await audio.exists()) {
+        await audio.delete().catchError((_) => audio);
+      }
       busy = false;
       notifyListeners();
     }
@@ -175,13 +179,19 @@ class CoachProvider extends ChangeNotifier {
   }
 
   Future<void> playBase64(String base64Audio) async {
+    if (base64Audio.isEmpty) return;
     final bytes = base64Decode(base64Audio);
     final dir = await getTemporaryDirectory();
+    final prev = _lastTtsFile;
     final file = File('${dir.path}/coach-${DateTime.now().millisecondsSinceEpoch}.mp3');
     await file.writeAsBytes(bytes, flush: true);
+    _lastTtsFile = file;
     await player.setFilePath(file.path);
     await player.setSpeed(speed);
     await player.play();
+    if (prev != null && await prev.exists()) {
+      await prev.delete().catchError((_) => prev);
+    }
   }
 
   Future<void> toggleSpeed() async {
@@ -197,6 +207,10 @@ class CoachProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    final ttsFile = _lastTtsFile;
+    if (ttsFile != null && ttsFile.existsSync()) {
+      ttsFile.deleteSync();
+    }
     recorder.dispose();
     player.dispose();
     super.dispose();

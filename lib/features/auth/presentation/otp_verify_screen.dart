@@ -18,6 +18,12 @@ class _OtpVerifyScreenState extends State<OtpVerifyScreen> {
   String? error;
   bool busy = false;
 
+  @override
+  void dispose() {
+    otp.dispose();
+    super.dispose();
+  }
+
   Future<void> _verify() async {
     setState(() { busy = true; error = null; });
     try {

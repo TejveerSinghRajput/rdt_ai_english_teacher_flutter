@@ -36,6 +36,15 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SessionHistoryScreen())),
             icon: const Icon(Icons.history),
           ),
+          IconButton(
+            tooltip: 'Sign out',
+            onPressed: () async {
+              final navigator = Navigator.of(context);
+              await context.read<CoachProvider>().api.storage.clear();
+              navigator.pushNamedAndRemoveUntil('/login', (_) => false);
+            },
+            icon: const Icon(Icons.logout),
+          ),
         ],
       ),
       body: ListView(

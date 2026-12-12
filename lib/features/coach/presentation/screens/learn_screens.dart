@@ -110,6 +110,7 @@ class VocabularyScreen extends StatefulWidget {
 
 class _VocabularyScreenState extends State<VocabularyScreen> {
   List<Map<String, dynamic>> words = [];
+  String? error;
 
   @override
   void initState() {
@@ -118,8 +119,12 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
   }
 
   Future<void> _load() async {
-    final rows = await context.read<CoachProvider>().repository.vocabulary();
-    if (mounted) setState(() => words = rows);
+    try {
+      final rows = await context.read<CoachProvider>().repository.vocabulary();
+      if (mounted) setState(() { words = rows; error = null; });
+    } catch (err) {
+      if (mounted) setState(() => error = err.toString());
+    }
   }
 
   @override
@@ -128,21 +133,28 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
       backgroundColor: const Color(0xFF020617),
       appBar: AppBar(title: const Text('Vocabulary')),
       body: ListView(
-        children: words.map((word) {
-          return ListTile(
-            title: Text(word['word']?.toString() ?? '', style: const TextStyle(color: Colors.white)),
-            subtitle: Text(word['definition']?.toString() ?? '', style: const TextStyle(color: Colors.white60)),
-            trailing: word['due'] == true
-                ? TextButton(
-                    onPressed: () async {
-                      await context.read<CoachProvider>().repository.reviewWord(word['id'] as int);
-                      await _load();
-                    },
-                    child: const Text('Practiced'),
-                  )
-                : null,
-          );
-        }).toList(),
+        children: [
+          if (error != null) Padding(padding: const EdgeInsets.all(16), child: Text(error!, style: const TextStyle(color: Colors.redAccent))),
+          ...words.map((word) {
+            return ListTile(
+              title: Text(word['word']?.toString() ?? '', style: const TextStyle(color: Colors.white)),
+              subtitle: Text(word['definition']?.toString() ?? '', style: const TextStyle(color: Colors.white60)),
+              trailing: word['due'] == true
+                  ? TextButton(
+                      onPressed: () async {
+                        try {
+                          await context.read<CoachProvider>().repository.reviewWord(word['id'] as int);
+                          await _load();
+                        } catch (err) {
+                          if (mounted) setState(() => error = err.toString());
+                        }
+                      },
+                      child: const Text('Practiced'),
+                    )
+                  : null,
+            );
+          }),
+        ],
       ),
     );
   }
@@ -157,13 +169,18 @@ class ProgressScreen extends StatefulWidget {
 
 class _ProgressScreenState extends State<ProgressScreen> {
   Map<String, dynamic>? progress;
+  String? error;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final row = await context.read<CoachProvider>().repository.progress();
-      if (mounted) setState(() => progress = row);
+      try {
+        final row = await context.read<CoachProvider>().repository.progress();
+        if (mounted) setState(() { progress = row; error = null; });
+      } catch (err) {
+        if (mounted) setState(() => error = err.toString());
+      }
     });
   }
 
@@ -177,6 +194,7 @@ class _ProgressScreenState extends State<ProgressScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (error != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(error!, style: const TextStyle(color: Colors.redAccent))),
           Text('Streak ${progress?['streak'] ?? 0} · words ${progress?['vocabularyLearned'] ?? 0} · due ${progress?['dueReviews'] ?? 0}', style: const TextStyle(color: Colors.white)),
           const SizedBox(height: 12),
           const Text('Recent scores', style: TextStyle(color: Colors.white70)),
